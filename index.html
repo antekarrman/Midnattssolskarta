@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="sv">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solkarta - Midnattssol & Refraktion i Norra Europa</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="" />
+
+  <!-- Local Styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Global Error Handler for Debugging -->
+  <script>
+    window.onerror = function (message, source, lineno, colno, error) {
+      const errDiv = document.createElement('div');
+      errDiv.style.position = 'fixed';
+      errDiv.style.top = '0';
+      errDiv.style.left = '0';
+      errDiv.style.width = '100vw';
+      errDiv.style.background = '#ef4444';
+      errDiv.style.color = '#fff';
+      errDiv.style.padding = '15px';
+      errDiv.style.zIndex = '99999';
+      errDiv.style.fontFamily = 'monospace';
+      errDiv.style.whiteSpace = 'pre-wrap';
+      errDiv.innerHTML = '<strong>JavaScript-fel på sidan:</strong> ' + message + '<br>Fil: ' + source + ' (rad ' + lineno + ':' + colno + ')';
+      document.body.appendChild(errDiv);
+      return false;
+    };
+  </script>
+</head>
+
+<body>
+
+  <div id="app-container">
+
+    <!-- Sidebar Controls & Info -->
+    <div id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-container">
+          <div class="logo-icon"></div>
+          <div class="logo-text">Solkarta</div>
+        </div>
+        <div class="sidebar-subheader">Midnattssol i Norden</div>
+      </div>
+
+      <div class="sidebar-content">
+
+        <!-- Solstice Date Slider -->
+        <div class="control-group">
+          <div class="control-label-wrapper">
+            <span class="control-label">Datum (2026)</span>
+            <span class="control-value" id="date-label">Natten 21–22 Juni</span>
+          </div>
+          <div class="slider-container">
+            <input type="range" min="152" max="202" value="172" class="custom-slider" id="date-slider">
+          </div>
+          <span class="switch-desc">Se hur synligheten ändras runt midsommarsolståndet (21 juni).</span>
+        </div>
+
+        <!-- Dynamic Location Details Panel -->
+        <div class="details-panel" id="details-panel">
+          <div class="loading-overlay" id="loading-overlay">
+            <div class="spinner"></div>
+            <div class="loading-text">Hämtar höjddata & terrängprofil...</div>
+          </div>
+
+          <div id="details-content-placeholder" class="details-placeholder">
+            <svg class="placeholder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round"
+                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            <p>Klicka på kartan i norra Skandinavien för att göra en detaljerad analys av midnattssolen.</p>
+          </div>
+
+          <div id="details-content" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+              <span id="loc-source" style="font-size: 10px; color: var(--text-muted); font-weight: 500;">Källa: API (90m upplösning)</span>
+              <span class="coordinates-badge" id="loc-coords">66.50°N, 14.20°E</span>
+            </div>
+
+            <div class="status-badge" id="loc-status-badge">
+              <div class="status-dot"></div>
+              <span id="loc-status-text">Fullt synlig</span>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Höjd ö.h.</span>
+                <span class="info-val" id="val-elevation">0 m</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Horisontsänkning</span>
+                <span class="info-val" id="val-dip">0.00°</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Geometrisk solhöjd</span>
+                <span class="info-val" id="val-geom-alt">-0.50°</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Apparent solhöjd</span>
+                <span class="info-val" id="val-app-alt">-0.05°</span>
+              </div>
+            </div>
+
+            <div class="control-label" style="margin-top: 8px; margin-bottom: 8px;">Siktlinjeprofil (Norrut 100 km)
+            </div>
+            <div class="chart-container">
+              <svg class="chart-svg" id="profile-chart" viewBox="0 0 300 140">
+                <!-- SVG elements will be generated dynamically -->
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local High-Res Analysis Panel -->
+        <div class="control-group"
+          style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-top: 4px;">
+          <div class="control-label" style="margin-bottom: 8px;">Lokal Högupplöst Analys</div>
+          <span class="switch-desc" style="margin-bottom: 12px; display: block;">Mät höjddata exakt från API:et för
+            gitterpunkterna i den aktuella vyn för att uppdatera databasen.</span>
+
+          <button id="btn-start-local" class="btn-action">
+            Starta lokal beräkning
+          </button>
+
+          <!-- Progress UI -->
+          <div id="local-progress-container" style="display: none; margin-top: 12px; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span id="local-progress-text"
+                style="font-size: 12px; font-weight: 600; color: var(--accent-sun-light);">Beräknar... 0%</span>
+              <button id="btn-cancel-local"
+                style="background: transparent; border: none; color: var(--accent-danger); font-size: 11px; cursor: pointer; text-decoration: underline; outline: none;">Avbryt</button>
+            </div>
+            <div class="progress-bar-container">
+              <div id="local-progress-bar" class="progress-bar-fill"></div>
+            </div>
+            <div id="local-status-message" style="font-size: 10px; color: var(--text-muted); line-height: 1.3;"></div>
+          </div>
+        </div>
+
+        <!-- Toggle: Refraction -->
+        <label class="switch-container" for="refraction-toggle">
+          <div class="switch-info">
+            <span class="switch-title">Atmosfärisk Refraktion</span>
+            <span class="switch-desc">Böjer solstrålarna så solen syns lägre än sanningen (~0.57° vid
+              horisonten).</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="refraction-toggle" checked>
+            <span class="slider-switch"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Elevation -->
+        <label class="switch-container" for="elevation-toggle">
+          <div class="switch-info">
+            <span class="switch-title">Horisontsänkning (Höjd)</span>
+            <span class="switch-desc">Sänker horisontlinjen när observatören befinner sig högre upp.</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="elevation-toggle" checked>
+            <span class="slider-switch"></span>
+          </div>
+        </label>
+
+        <!-- Toggle: Obstruction -->
+        <label class="switch-container" for="obstruction-toggle">
+          <div class="switch-info">
+            <span class="switch-title">Terränghinder (Berg)</span>
+            <span class="switch-desc">Beräknar om berg i norr blockerar solen vid midnatt.</span>
+          </div>
+          <div class="switch">
+            <input type="checkbox" id="obstruction-toggle" checked>
+            <span class="slider-switch"></span>
+          </div>
+        </label>
+
+      </div>
+    </div>
+
+    <!-- Map Container -->
+    <div id="map-container">
+      <!-- Floating Compass Widget -->
+      <div class="compass-widget" title="Norr är uppåt på kartan">
+        <svg viewBox="0 0 100 100" class="compass-svg">
+          <!-- Outer Ring -->
+          <circle cx="50" cy="50" r="45" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" fill="none" />
+
+          <!-- Tick Marks -->
+          <line x1="50" y1="5" x2="50" y2="10" stroke="var(--accent-sun)" stroke-width="2" />
+          <line x1="50" y1="90" x2="50" y2="95" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="5" y1="50" x2="10" y2="50" stroke="var(--text-muted)" stroke-width="1.5" />
+          <line x1="90" y1="50" x2="95" y2="50" stroke="var(--text-muted)" stroke-width="1.5" />
+
+          <!-- Intermediate ticks -->
+          <line x1="18.3" y1="18.3" x2="21.8" y2="21.8" stroke="var(--text-muted)" stroke-width="1" />
+          <line x1="81.7" y1="18.3" x2="78.2" y2="21.8" stroke="var(--text-muted)" stroke-width="1" />
+          <line x1="18.3" y1="81.7" x2="21.8" y2="78.2" stroke="var(--text-muted)" stroke-width="1" />
+          <line x1="81.7" y1="81.7" x2="78.2" y2="78.2" stroke="var(--text-muted)" stroke-width="1" />
+
+          <!-- Central Pointer (North gold, South grey) -->
+          <polygon points="50,15 45,50 50,47" fill="var(--accent-sun)" />
+          <polygon points="50,15 55,50 50,47" fill="var(--accent-sun-light)" />
+          <polygon points="50,85 45,50 50,53" fill="var(--text-muted)" />
+          <polygon points="50,85 55,50 50,53" fill="var(--text-primary)" />
+
+          <!-- Center Pivot -->
+          <circle cx="50" cy="50" r="4" fill="#0f172a" stroke="var(--accent-sun-light)" stroke-width="1" />
+
+          <!-- Labels -->
+          <text x="50" y="24" class="compass-text-n" text-anchor="middle">N</text>
+          <text x="50" y="82" class="compass-text" text-anchor="middle">S</text>
+          <text x="22" y="53" class="compass-text" text-anchor="middle">V</text>
+          <text x="78" y="53" class="compass-text" text-anchor="middle">Ö</text>
+        </svg>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin=""></script>
+
+  <!-- Local App Logic -->
+  <script src="elevation_data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

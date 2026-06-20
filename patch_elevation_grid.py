@@ -4,7 +4,7 @@ import time
 import re
 
 # Read current JS file
-js_path = "c:/Users/Ante/Documents/Scripts/Solkarta/elevation_data.js"
+js_path = "elevation_data.js"
 with open(js_path, "r", encoding="utf-8") as f:
     js_content = f.read()
 

@@ -93,7 +93,7 @@ const ELEVATION_GRID = {{
 }};
 """
 
-with open("c:/Users/Ante/Documents/Scripts/Solkarta/elevation_data.js", "w", encoding="utf-8") as f:
+with open("elevation_data.js", "w", encoding="utf-8") as f:
     f.write(js_content)
 
 print("Saved data to elevation_data.js successfully.")

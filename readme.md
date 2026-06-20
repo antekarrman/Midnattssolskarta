@@ -1,4 +1,4 @@
-# Solkarta: Midnattssolsutforskare i Norra Europa
+# Midnattssolskarta: Midnattssolsutforskare i Norra Europa
 
 En interaktiv webbapplikation för att beräkna och visualisera var midnattssolen är synlig under midsommarsolståndet i norra Europa. Applikationen tar hänsyn till atmosfärisk refraktion, observatörens höjd (horisontsänkning) och eventuella terränghinder (berg) i siktlinjen mot norr.
 

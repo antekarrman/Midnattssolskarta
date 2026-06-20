@@ -95,7 +95,7 @@ const ELEVATION_GRID = {
 };
 `;
 
-  const outputPath = 'c:/Users/Ante/Documents/Scripts/Solkarta/elevation_data.js';
+  const outputPath = './elevation_data.js';
   fs.writeFileSync(outputPath, jsContent, 'utf8');
   console.log(`Sparade högupplöst gitter till elevation_data.js!`);
 }

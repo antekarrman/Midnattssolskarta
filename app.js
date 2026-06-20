@@ -1,4 +1,4 @@
-// Solkarta - Midnight Sun Explorer Logic
+// Midnattssolskarta - Midnight Sun Explorer Logic
 
 let RAW_MEASURED_POINTS = {};
 let MEASURED_POINTS = {};
@@ -73,7 +73,7 @@ if (typeof ELEVATION_GRID !== 'undefined') {
   const { latMin, latMax, latStep, lngMin, lngMax, lngStep, rows, cols } = ELEVATION_GRID;
   
   // 1. Först, försök att ladda koordinatbaserade mätningar
-  const savedPointsText = localStorage.getItem('solkarta_measured_points');
+  const savedPointsText = localStorage.getItem('midnattssolskarta_measured_points');
   if (savedPointsText) {
     try {
       RAW_MEASURED_POINTS = JSON.parse(savedPointsText) || {};
@@ -103,11 +103,11 @@ if (typeof ELEVATION_GRID !== 'undefined') {
       }
       console.log(`Laddade ${Object.keys(RAW_MEASURED_POINTS).length} sparade API-mätningar (totalt ${Object.keys(MEASURED_POINTS).length} punkter efter propagering).`);
     } catch (e) {
-      console.error("Kunde inte läsa sparade mätningar (solkarta_measured_points) från localStorage:", e);
+      console.error("Kunde inte läsa sparade mätningar (midnattssolskarta_measured_points) från localStorage:", e);
     }
   } else {
     // 2. Fallback: Ladda gamla full-gitter-formatet om det matchar upplösningen
-    const savedData = localStorage.getItem('solkarta_elevation_data');
+    const savedData = localStorage.getItem('midnattssolskarta_elevation_data');
     if (savedData) {
       try {
         const parsedData = JSON.parse(savedData);
@@ -116,7 +116,7 @@ if (typeof ELEVATION_GRID !== 'undefined') {
           console.log("Laddade sparad full gitterdata från localStorage (gammalt format).");
         }
       } catch (e) {
-        console.error("Kunde inte läsa sparad gitterdata (solkarta_elevation_data) från localStorage:", e);
+        console.error("Kunde inte läsa sparad gitterdata (midnattssolskarta_elevation_data) från localStorage:", e);
       }
     }
   }
@@ -947,10 +947,10 @@ async function startLocalCalculation() {
         propagateMeasuredPoints();
         
         // Spara enbart de uppdaterade koordinaterna till localStorage
-        localStorage.setItem('solkarta_measured_points', JSON.stringify(RAW_MEASURED_POINTS));
+        localStorage.setItem('midnattssolskarta_measured_points', JSON.stringify(RAW_MEASURED_POINTS));
         
         // Uppdatera även det gamla formatet för eventuell bakåtkompatibilitet
-        localStorage.setItem('solkarta_elevation_data', JSON.stringify(ELEVATION_GRID.data));
+        localStorage.setItem('midnattssolskarta_elevation_data', JSON.stringify(ELEVATION_GRID.data));
         
         // Uppdatera kartans överlägg
         updateGridOverlay();
@@ -1053,10 +1053,10 @@ btnCancelLocal.addEventListener('click', () => {
     clearLocalCalculation();
   } else {
     // Om inte aktiv, men vi har sparad data i localStorage, kan vi rensa den!
-    if (localStorage.getItem('solkarta_measured_points') || localStorage.getItem('solkarta_elevation_data')) {
+    if (localStorage.getItem('midnattssolskarta_measured_points') || localStorage.getItem('midnattssolskarta_elevation_data')) {
       if (confirm("Vill du återställa databasen till originalet och ta bort alla sparade API-mätningar?")) {
-        localStorage.removeItem('solkarta_measured_points');
-        localStorage.removeItem('solkarta_elevation_data');
+        localStorage.removeItem('midnattssolskarta_measured_points');
+        localStorage.removeItem('midnattssolskarta_elevation_data');
         location.reload(); // Ladda om sidan för att återställa originalgittret
       }
     } else {

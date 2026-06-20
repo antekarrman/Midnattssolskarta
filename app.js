@@ -179,6 +179,9 @@ let lastClickedLatLng = null;
 let localCalcActive = false;
 let localCalcTimeout = null;
 
+let selectedTemp = 10;       // in °C (standard standardTemp)
+let selectedPressure = 1010;  // in hPa/mbar (standard selectedPressure)
+
 
 // --- DOM Elements ---
 const dateSlider = document.getElementById('date-slider');
@@ -186,6 +189,12 @@ const dateLabel = document.getElementById('date-label');
 const refractionToggle = document.getElementById('refraction-toggle');
 const elevationToggle = document.getElementById('elevation-toggle');
 const obstructionToggle = document.getElementById('obstruction-toggle');
+
+const tempSlider = document.getElementById('temp-slider');
+const tempLabel = document.getElementById('temp-label');
+const pressSlider = document.getElementById('press-slider');
+const pressLabel = document.getElementById('press-label');
+const refractionSubcontrols = document.getElementById('refraction-subcontrols');
 
 const detailsPanel = document.getElementById('details-panel');
 const detailsPlaceholder = document.getElementById('details-content-placeholder');
@@ -219,14 +228,18 @@ function getSolarDeclination(dayOfYear) {
   return 23.439 * Math.sin(angle);
 }
 
-// 2. Sæmundsson's Refraction Formula (in degrees)
+// 2. Sæmundsson's Refraction Formula (in degrees) with Temperature & Pressure correction
 function getRefractionDegrees(trueAltDegrees) {
   if (!enableRefraction || trueAltDegrees <= -5.0) {
     return 0;
   }
   const h = trueAltDegrees;
   const R_arcmin = 1.02 / Math.tan((h + 10.3 / (h + 5.11)) * Math.PI / 180);
-  return Math.max(0, R_arcmin / 60);
+  
+  // Correction factor based on air density (P / 1010) * (283.15 / (273.15 + T))
+  const correction = (selectedPressure / 1010) * (283.15 / (273.15 + selectedTemp));
+  
+  return Math.max(0, (R_arcmin * correction) / 60);
 }
 
 // 3. Horizon Dip (in degrees)
@@ -458,7 +471,7 @@ function updateGridOverlay(lowRes = false) {
 // --- Update Dotted Sea-level Guide Line ---
 function updateBoundary() {
   const declination = getSolarDeclination(selectedDay);
-  const refractionAtHorizon = enableRefraction ? 0.567 : 0.0;
+  const refractionAtHorizon = enableRefraction ? getRefractionDegrees(-0.567) : 0.0;
   const sunSemiDiameter = 0.267;
   const criticalLat = 90 - declination - sunSemiDiameter - refractionAtHorizon;
   
@@ -1010,11 +1023,40 @@ dateSlider.addEventListener('change', (e) => {
 
 refractionToggle.addEventListener('change', (e) => {
   enableRefraction = e.target.checked;
+  refractionSubcontrols.style.display = enableRefraction ? 'flex' : 'none';
   updateBoundary();
   updateGridOverlay();
   if (lastClickedLatLng) {
     analyzeLocation(lastClickedLatLng);
   }
+});
+
+tempSlider.addEventListener('input', (e) => {
+  selectedTemp = parseInt(e.target.value);
+  tempLabel.textContent = `${selectedTemp} °C`;
+  updateBoundary();
+  updateGridOverlay(true); // Low-res fast drag
+  if (lastClickedLatLng) {
+    analyzeLocation(lastClickedLatLng);
+  }
+});
+
+tempSlider.addEventListener('change', () => {
+  updateGridOverlay(false); // Sharpen on release
+});
+
+pressSlider.addEventListener('input', (e) => {
+  selectedPressure = parseInt(e.target.value);
+  pressLabel.textContent = `${selectedPressure} hPa`;
+  updateBoundary();
+  updateGridOverlay(true); // Low-res fast drag
+  if (lastClickedLatLng) {
+    analyzeLocation(lastClickedLatLng);
+  }
+});
+
+pressSlider.addEventListener('change', () => {
+  updateGridOverlay(false); // Sharpen on release
 });
 
 elevationToggle.addEventListener('change', (e) => {
@@ -1066,6 +1108,7 @@ btnCancelLocal.addEventListener('click', () => {
 });
 
 // --- Initial Launch ---
+refractionSubcontrols.style.display = enableRefraction ? 'flex' : 'none';
 dateLabel.textContent = getReadableDate(selectedDay);
 updateBoundary();
 updateGridOverlay();

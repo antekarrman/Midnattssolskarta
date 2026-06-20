@@ -156,6 +156,30 @@
           </div>
         </label>
 
+        <!-- Refraction Sub-controls -->
+        <div id="refraction-subcontrols" style="display: flex; flex-direction: column; gap: 12px; background: rgba(30, 41, 59, 0.25); border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; margin-top: -12px; margin-bottom: 4px;">
+          <!-- Temperature Slider -->
+          <div class="control-group">
+            <div class="control-label-wrapper">
+              <span class="control-label" style="font-size: 11px; letter-spacing: 0.5px;">Temperatur (°C)</span>
+              <span class="control-value" id="temp-label" style="font-size: 12px;">10 °C</span>
+            </div>
+            <div class="slider-container" style="padding: 4px 0;">
+              <input type="range" min="-30" max="30" value="10" class="custom-slider" id="temp-slider" style="height: 4px;">
+            </div>
+          </div>
+          <!-- Pressure Slider -->
+          <div class="control-group">
+            <div class="control-label-wrapper">
+              <span class="control-label" style="font-size: 11px; letter-spacing: 0.5px;">Lufttryck (hPa/mbar)</span>
+              <span class="control-value" id="press-label" style="font-size: 12px;">1010 hPa</span>
+            </div>
+            <div class="slider-container" style="padding: 4px 0;">
+              <input type="range" min="950" max="1060" value="1010" class="custom-slider" id="press-slider" style="height: 4px;">
+            </div>
+          </div>
+        </div>
+
         <!-- Toggle: Elevation -->
         <label class="switch-container" for="elevation-toggle">
           <div class="switch-info">

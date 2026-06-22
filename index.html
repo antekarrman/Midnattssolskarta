@@ -55,8 +55,10 @@
             <span class="control-label">Datum (2026)</span>
             <span class="control-value" id="date-label">Natten 21–22 Juni</span>
           </div>
-          <div class="slider-container">
-            <input type="range" min="152" max="202" value="172" class="custom-slider" id="date-slider">
+          <div class="slider-container" style="display: flex; align-items: center; gap: 10px; padding: 6px 0;">
+            <button id="btn-date-prev" class="btn-step" title="Föregående dag">−</button>
+            <input type="range" min="152" max="202" value="172" class="custom-slider" id="date-slider" style="flex-grow: 1;">
+            <button id="btn-date-next" class="btn-step" title="Nästa dag">+</button>
           </div>
           <span class="switch-desc">Se hur synligheten ändras runt midsommarsolståndet (21 juni).</span>
         </div>

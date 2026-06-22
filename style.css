@@ -229,6 +229,34 @@ body {
   background: var(--accent-sun-light);
 }
 
+/* Step buttons for date slider */
+.btn-step {
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  transition: background-color var(--transition-speed), border-color var(--transition-speed), transform 0.1s;
+  user-select: none;
+  outline: none;
+}
+
+.btn-step:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-step:active {
+  transform: scale(0.95);
+}
+
 /* Styled Switches */
 .switch-container {
   display: flex;

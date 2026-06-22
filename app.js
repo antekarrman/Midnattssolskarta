@@ -186,6 +186,8 @@ let selectedPressure = 1010;  // in hPa/mbar (standard selectedPressure)
 // --- DOM Elements ---
 const dateSlider = document.getElementById('date-slider');
 const dateLabel = document.getElementById('date-label');
+const btnDatePrev = document.getElementById('btn-date-prev');
+const btnDateNext = document.getElementById('btn-date-next');
 const refractionToggle = document.getElementById('refraction-toggle');
 const elevationToggle = document.getElementById('elevation-toggle');
 const obstructionToggle = document.getElementById('obstruction-toggle');
@@ -1003,22 +1005,37 @@ async function startLocalCalculation() {
   processChunks();
 }
 
-
+function updateDateState(day, sharpen = false) {
+  selectedDay = day;
+  dateSlider.value = day;
+  dateLabel.textContent = getReadableDate(day);
+  updateBoundary();
+  updateGridOverlay(!sharpen);
+  if (lastClickedLatLng) {
+    analyzeLocation(lastClickedLatLng);
+  }
+}
 
 // --- Event Listeners ---
 
 dateSlider.addEventListener('input', (e) => {
-  selectedDay = parseInt(e.target.value);
-  dateLabel.textContent = getReadableDate(selectedDay);
-  updateBoundary();
-  updateGridOverlay(true); // Dragging is fast (low resolution)
-  if (lastClickedLatLng) {
-    analyzeLocation(lastClickedLatLng);
-  }
+  updateDateState(parseInt(e.target.value), false);
 });
 
 dateSlider.addEventListener('change', (e) => {
-  updateGridOverlay(false); // Sharpen on release
+  updateDateState(parseInt(e.target.value), true);
+});
+
+btnDatePrev.addEventListener('click', () => {
+  if (selectedDay > 152) {
+    updateDateState(selectedDay - 1, true);
+  }
+});
+
+btnDateNext.addEventListener('click', () => {
+  if (selectedDay < 202) {
+    updateDateState(selectedDay + 1, true);
+  }
 });
 
 refractionToggle.addEventListener('change', (e) => {
